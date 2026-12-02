@@ -92,6 +92,12 @@
    "how": "Gagner Co'Survivor en Surchauffe 5."
   },
   {
+   "id": "infini",
+   "label": "Infatigable",
+   "rarity": "epique",
+   "how": "Tenir 10 minutes dans le mode Infini de Co'Survivor."
+  },
+  {
    "id": "artiste",
    "label": "Artiste pixel",
    "rarity": "epique",

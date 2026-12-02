@@ -680,11 +680,15 @@
       </div>
       <p class="muted">Les pannes envahissent le FabLab ! Déplacez la Cocotte : ses outils attaquent tout seuls. Tenez <b>5 minutes</b> pour sauver l'atelier. Un jeu à part : il n'influence pas vos Co'Coins.</p>
       <div class="rk-top" id="sv-stats"></div>
+      <h3>🎮 Mode</h3>
+      <div id="sv-modes" class="sv-chips" role="group" aria-label="Mode de jeu"></div>
+      <p id="sv-mode-info" class="muted small"></p>
       <h3>🔥 Surchauffe</h3>
       <div id="sv-heat" class="sv-chips" role="group" aria-label="Niveau de Surchauffe"></div>
       <p id="sv-heat-info" class="muted small"></p>
       <h3>🧰 Outil de départ</h3>
       <div id="sv-tools" class="sv-chips" role="group" aria-label="Outil de départ"></div>
+      <p id="sv-pet" class="small"></p>
       <button id="sv-play" type="button" class="big-btn sv-play">▶️ Jouer</button>
       <p id="sv-cryst" class="muted small"></p>
       <details class="sv-how"><summary>Comment jouer ?</summary>
@@ -692,15 +696,23 @@
           <li>Déplacement : flèches, ZQSD ou WASD ; sur téléphone, posez le doigt n'importe où et glissez.</li>
           <li>Esquive 💨 : Espace, Maj ou le bouton en bas à droite. Une courte ruée sans prendre de dégâts (toutes les 3,5 s).</li>
           <li>Ramassez les gemmes laissées par les pannes pour monter de niveau et choisir une amélioration (4 outils et 4 bonus au maximum, niveau 5 chacun).</li>
-          <li>Attention aux pannes qui tirent : 📡 antenne, 🚁 drone (éventail), 💡 ampoule (étoile de tirs), 🎮 manette (rafale visée). Et aussi 🔋 qui clignote puis fonce, 📦 qui libère des bugs. Les pannes d'élite (cercle doré) lâchent un coffre 🎁.</li>
-          <li>Boss à 1:40, 3:20 et 4:30 : salves en cercle, tirs visés et renforts. Ils lâchent aussi un coffre.</li>
-          <li>☕ soigne, 🧲 attire toutes les gemmes. Pause : P ou Échap.</li>
+          <li>Attention aux pannes qui tirent, à 🩹 la Rustine qui répare les autres, à 👻 qui se téléporte et aux pétards 🧨 de la 🖱️ souris : tout est dans le Bestiaire. Les pannes d'élite (cercle doré) lâchent un coffre 🎁.</li>
+          <li>Boss à 1:40, 3:20 et 4:30, chacun avec son attaque (encre, spirale, division). Sous 50 % de PV, ils s'énervent. Ils lâchent un coffre.</li>
+          <li>Événements surprises : coupure de courant 🌑, heure de pointe ⏩, pannes dorées ✨, court-circuit ⛈️ (fuyez les cercles rouges) et livraison 📦.</li>
+          <li>Objets : ☕ soigne, 🧲 attire les gemmes, 💣 répare toutes les pannes à l'écran, ❄️ les gèle, ⭐ rend invincible, 🔩 donne des Boulons. Pause : P ou Échap.</li>
+          <li>Votre compagnon équipé vous suit : il tire, soigne ou protège selon son rôle.</li>
           <li>Les Boulons 🔩 achètent des améliorations permanentes et de nouveaux outils de départ.</li>
         </ul>
       </details>
       <details class="sv-how"><summary>✨ Évolutions</summary>
         <p class="small">Montez un outil au niveau 5, prenez le bonus associé, puis ouvrez un coffre : l'outil évolue.</p>
         <ul id="sv-evos"></ul>
+      </details>
+      <details class="sv-how"><summary>🎯 Défis (<span id="sv-quests-n"></span>)</summary>
+        <ul id="sv-quests" class="sv-quests"></ul>
+      </details>
+      <details class="sv-how"><summary>📖 Bestiaire (<span id="sv-best-n"></span>)</summary>
+        <ul id="sv-bestiary" class="sv-bestiary"></ul>
       </details>
       <h3>🔩 Atelier des Boulons</h3>
       <ul id="sv-shop" class="sv-shop"></ul>

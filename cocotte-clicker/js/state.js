@@ -62,7 +62,7 @@ export function freshState() {
     advent: { year: 0, opened: [] },                  // calendrier de l'Avent
     pixel: { art: '', status: '', sent: 0 },          // Atelier pixel
     chess: { ai: {}, cur: null, online: 0, level: 2, color: 'r', learn: { lessons: [], puzzles: [] } }, // Échecs
-    surv: { bolts: 0, up: {}, best: 0, bestKills: 0, runs: 0, wins: 0, kills: 0, day: '', cToday: 0, heat: 0, heatMax: 0, bestHeat: 0, tools: ['laser'], tool: 'laser' }, // Co'Survivor (jeu à part)
+    surv: { bolts: 0, up: {}, best: 0, bestKills: 0, runs: 0, wins: 0, kills: 0, day: '', cToday: 0, heat: 0, heatMax: 0, bestHeat: 0, tools: ['laser'], tool: 'laser', mode: 'classic', bestInf: 0, q: {}, seen: [], dailyDay: '', dailyWins: 0 }, // Co'Survivor (jeu à part)
     achMilestones: [],                 // paliers de succès déjà récompensés
     missions: { day: '', list: [], bonus: false },  // missions du jour
     helpSeen: {},                      // explications des activités déjà vues

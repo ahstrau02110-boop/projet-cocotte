@@ -97,8 +97,11 @@ function sanitize(raw) {
   s.surv = { bolts: int(sv.bolts), up: {}, best: Math.min(int(sv.best), 900), bestKills: int(sv.bestKills), runs: int(sv.runs), wins: int(sv.wins),
     kills: int(sv.kills), day: typeof sv.day === 'string' ? sv.day : '', cToday: int(sv.cToday),
     heat: Math.min(int(sv.heat), 5), heatMax: Math.min(int(sv.heatMax), 5), bestHeat: Math.min(int(sv.bestHeat), 5),
-    tools: [...new Set(['laser', ...(Array.isArray(sv.tools) ? sv.tools.filter(t => typeof t === 'string' && /^[a-z]{2,10}$/.test(t)) : [])])].slice(0, 8),
-    tool: typeof sv.tool === 'string' ? sv.tool : 'laser' };
+    tools: [...new Set(['laser', ...(Array.isArray(sv.tools) ? sv.tools.filter(t => typeof t === 'string' && /^[a-z]{2,10}$/.test(t)) : [])])].slice(0, 12),
+    tool: typeof sv.tool === 'string' ? sv.tool : 'laser', mode: ['classic', 'daily', 'inf'].includes(sv.mode) ? sv.mode : 'classic',
+    bestInf: Math.min(int(sv.bestInf), 36000), q: {}, seen: (Array.isArray(sv.seen) ? sv.seen.filter(x => typeof x === 'string' && x.length <= 8) : []).slice(0, 40),
+    dailyDay: typeof sv.dailyDay === 'string' ? sv.dailyDay.slice(0, 10) : '', dailyWins: int(sv.dailyWins) };
+  for (const k of Object.keys(obj(sv.q))) if (/^[a-z0-9]{2,10}$/.test(k)) s.surv.q[k] = 1;
   for (const [k, v] of Object.entries(obj(sv.up))) if (/^[a-z]{2,8}$/.test(k)) s.surv.up[k] = Math.min(int(v), 5);
   s.achMilestones = Array.isArray(raw.achMilestones) ? raw.achMilestones.filter(x => typeof x === 'number').slice(0, 20) : [];
   for (const k of Object.keys(obj(raw.upgrades))) s.upgrades[k] = true;

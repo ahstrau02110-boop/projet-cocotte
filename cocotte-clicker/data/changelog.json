@@ -2,6 +2,22 @@
   "_doc": "Onglet « Maj » du jeu : la plus récente en premier. id unique (sert au point « nouveau »), date AAAA-MM-JJ, titre, liste de lignes (emoji en début de ligne).",
   "updates": [
     {
+      "id": "2026-12-02a",
+      "date": "2026-12-02",
+      "title": "Co'Survivor : grosse mise à jour !",
+      "items": [
+        "🎮 2 nouveaux modes : 📅 Défi du jour (2 règles spéciales qui changent chaque jour, +100 🔩 à la première victoire) et ♾️ Infini (pas de fin, un boss toutes les minutes après 5 min).",
+        "🧰 3 nouveaux outils : ⚡ Arc électrique (éclair en chaîne), 🧴 Pistolet à colle (flaques qui ralentissent) et 📏 Mètre ruban (part et revient), avec leurs évolutions 🌩️ 🍯 🪃.",
+        "🎯 3 nouveaux bonus : coups critiques, durée des effets et chance de trouver des objets.",
+        "👾 3 nouvelles pannes : 🩹 la Rustine qui répare les autres, 👻 le Bug fantôme qui se téléporte, 🖱️ la Souris qui sème des pétards.",
+        "👹 Chaque boss a maintenant sa propre attaque (encre, spirale, division) et s'énerve sous 50 % de PV.",
+        "🌑 Événements surprises : coupure de courant, heure de pointe, pannes dorées, court-circuit et livraison d'objets.",
+        "💣 Nouveaux objets : bombe, gel, étoile d'invincibilité et sac de Boulons.",
+        "🐾 Votre compagnon équipé vous suit dans Co'Survivor : il tire, soigne ou protège selon son rôle.",
+        "🏅 17 défis à réussir pour gagner des Boulons, un bestiaire, 2 nouvelles améliorations (🍀 Fer à cheval, 🧰 Établi agrandi) et un nouveau titre : « Infatigable »."
+      ]
+    },
+    {
       "id": "2026-11-19a",
       "date": "2026-11-19",
       "title": "Compagnons, Aventure, effets, titres, Atelier pixel et calendrier de l'Avent !",

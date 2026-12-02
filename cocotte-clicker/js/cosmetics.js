@@ -43,6 +43,7 @@ const COND = {
   diamant: () => (state.chess.bestElo || 0) >= 1600,
   survivant: () => state.surv.wins > 0,
   surchauffe: () => state.surv.bestHeat >= 5 && state.surv.best >= 300,
+  infini: () => (state.surv.bestInf || 0) >= 600,
   artiste: () => state.pixel.status === 'ok',
   lutin: () => state.advent.opened.length >= 12,
   noel: () => state.advent.opened.length >= 24,
