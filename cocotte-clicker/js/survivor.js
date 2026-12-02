@@ -809,7 +809,7 @@ function draw() {
   ctx.textAlign = 'left'; ctx.font = '13px system-ui, sans-serif';
   let x = 10;
   for (const [id, l] of [...Object.entries(R.w).map(([k, v]) => [R.evo[k] ? EVOS[k].icon : WEAPONS[k].icon, R.evo[k] ? '★' : v]), ...Object.entries(R.p).map(([k, v]) => [PASSIVES[k].icon, v])]) {
-    ctx.drawImage(sprite(id, 18), x, H - 34); ctx.fillStyle = '#141414'; ctx.fillText(l, x + 20, H - 14); x += 36;
+    ctx.drawImage(sprite(id, 18), x, H - 34); ctx.fillStyle = R.mut.nuit || R.ev?.k === 'nuit' ? '#fff' : '#141414'; ctx.fillText(l, x + 20, H - 14); x += 36;
   }
   const db = $('#sv-dash'); db.classList.toggle('cd', R.dashCd > 0); db.style.setProperty('--cd', Math.max(0, R.dashCd / 3.5));
   if (stick) {
