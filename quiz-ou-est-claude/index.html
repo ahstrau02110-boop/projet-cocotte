@@ -28,7 +28,7 @@
   .img .lettre{position:absolute;top:8px;left:8px;background:var(--violet);color:#fff;font-weight:800;border-radius:8px;padding:2px 10px;font-size:1.1rem}
   .img .loupe{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border:0;border-radius:8px;padding:4px 8px;cursor:zoom-in;font-size:1rem}
   .img.bon{border-color:var(--vert)} .img.faux{border-color:var(--rouge)}
-  .img .tampon{position:absolute;bottom:10px;left:50%;transform:translateX(-50%) rotate(-6deg);font-weight:900;font-size:1.4rem;padding:4px 14px;border-radius:8px;color:#fff;display:none}
+  .img .tampon{position:absolute;bottom:10px;left:50%;transform:translateX(-50%) rotate(-6deg);font-weight:900;font-size:1.2rem;padding:4px 14px;border-radius:8px;color:#fff;display:none;white-space:nowrap}
   .verrou .img{cursor:default}
   .verrou .img .tampon{display:block}
   /* Image seule */
@@ -38,6 +38,9 @@
   .boutons button[disabled]{opacity:.45;cursor:default}
   .explication{margin-top:16px;padding:14px 16px;border-radius:12px;background:#f4f0fc;display:none;line-height:1.5}
   .explication b{display:block;margin-bottom:4px}
+  .explication .lv,.explication .lf{display:block;margin:6px 0;font-weight:700}
+  .explication .lv{color:var(--vert)} .explication .lf{color:var(--rouge)}
+  .consigne{text-align:center;max-width:760px;margin:-6px auto 16px;color:#444;line-height:1.5;background:#f4f0fc;border-radius:10px;padding:10px 14px}
   .actions{text-align:right;margin-top:14px}
   .suivant{display:none;background:var(--violet);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:1rem;cursor:pointer}
   .intro{text-align:center;line-height:1.55;max-width:640px;margin:auto}
@@ -97,14 +100,22 @@ const QUESTIONS = [
   {niv:"Niveau 2 · Les ambiguïtés de la communication", type:"seule", q:"Vraie photo ou image générée ?", img:"c31", vrai:false,
    e:"Image générée, tirée de la vidéo « Gaza Riviera » partagée par Donald Trump. Une image fausse peut servir à installer un récit."},
 
-  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", q:"Lequel de ces bulletins de salaire est un faux ?", v:"d8", f:"d7", cherche:"faux",
-   e:"Fabriquer une fausse fiche de paie crédible est devenu très simple. Rappel : produire ou utiliser un faux est un délit."},
-  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", q:"Lequel de ces tickets de caisse est un faux ?", v:"d6", f:"d5", cherche:"faux",
-   e:"Indice : sur le faux, la TVA ne tombe pas juste (0,47 € de TVA à 5,5 % sur 7,70 € HT, et un tableau qui totalise 11,95 € pour un ticket à 11,96 €). Vérifier les détails reste utile."},
-  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", q:"Lequel de ces mails a été fabriqué ?", v:"d4", f:"d3", cherche:"faux",
-   e:"Piège : les deux sont suspects ! Le « colis bloqué » est un vrai mail d'hameçonnage, et l'autre a été généré. Observez toujours l'adresse de l'expéditeur et méfiez-vous de l'urgence."},
-  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", q:"Laquelle de ces affiches est une parodie ?", v:"d2", f:"d1", cherche:"faux",
-   e:"L'affiche jaune est une vraie affiche de Santé publique France. « Comment boire de l'eau ? » est une parodie qui reprend les codes officiels, et elle a été prise au sérieux par beaucoup de gens."}
+  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", cherche:"faux", q:"Bulletins de salaire : lequel est le faux ?",
+   consigne:"Ces deux bulletins de salaire se ressemblent. L'un est un vrai document, l'autre a été fabriqué avec l'IA. Cliquez sur celui que vous pensez FAUX.",
+   v:"d8", f:"d7", tv:"VRAI", tf:"FAUX",
+   e:"<span class='lv'>✅ VRAI : le bulletin qui affiche 3 829,92 € de net payé.</span><span class='lf'>❌ FAUX : le bulletin qui affiche exactement 2 000,00 € de net payé, généré par IA.</span>Fabriquer une fausse fiche de paie crédible est devenu très simple. Rappel : produire ou utiliser un faux document est un délit."},
+  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", cherche:"faux", q:"Tickets de caisse : lequel est le faux ?",
+   consigne:"Ces deux tickets portent le nom de la même enseigne, « PrimaPrix ». L'un est authentique, l'autre a été falsifié ou généré. Cliquez sur celui que vous pensez FAUX.",
+   v:"d6", f:"d5", tv:"VRAI", tf:"FAUX",
+   e:"<span class='lv'>✅ VRAI : le ticket à 102,20 € (fournitures de bureau). Ses calculs sont justes : 85,17 € HT + 17,03 € de TVA = 102,20 €.</span><span class='lf'>❌ FAUX : le ticket à 11,96 € (courses alimentaires). La TVA est fausse : 5,5 % de 7,70 € font 0,42 € et non 0,47 €, et 3,16 € + 0,63 € font 3,79 € et non 3,78 €.</span>Indice : vérifier les calculs permet parfois de démasquer un faux."},
+  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", cherche:"faux", q:"Mails : lequel a été fabriqué par IA ?",
+   consigne:"Attention, aucun de ces deux mails n'est fiable. L'un a été entièrement généré par IA en imitant une vraie enseigne (Leroy Merlin). L'autre est un vrai mail d'arnaque (« colis bloqué »). Cliquez sur le mail FABRIQUÉ PAR IA.",
+   v:"d4", f:"d3", tv:"ARNAQUE RÉELLE", tf:"FABRIQUÉ PAR IA", tvc:"var(--orange)",
+   e:"<span class='lf'>❌ FABRIQUÉ PAR IA : le mail « Leroy Merlin » (message à propos d'un remboursement), imitation d'une vraie enseigne.</span><span class='lv' style='color:var(--orange)'>⚠️ ARNAQUE RÉELLE : le mail « Votre colis est bloqué », une vraie tentative d'hameçonnage qui circule.</span>Dans les deux cas, ne cliquez sur aucun lien : vérifiez l'adresse de l'expéditeur et méfiez-vous de l'urgence."},
+  {niv:"Niveau 3 · Des deepfakes aux arnaques", type:"paire", cherche:"faux", q:"Affiches du gouvernement : laquelle est la parodie ?",
+   consigne:"L'une de ces affiches est une vraie campagne officielle, l'autre est un détournement humoristique qui imite les codes du gouvernement. Cliquez sur la PARODIE.",
+   v:"d2", f:"d1", tv:"OFFICIELLE", tf:"PARODIE",
+   e:"<span class='lv'>✅ OFFICIELLE : l'affiche jaune « N'attendez pas les premiers effets des fortes chaleurs » (Santé publique France).</span><span class='lf'>❌ PARODIE : l'affiche « Comment boire de l'eau ? », qui imite les codes officiels et a été prise au sérieux par beaucoup de gens.</span>Une image peut paraître officielle sans l'être : vérifiez toujours la source."}
 ];
 
 const app = document.getElementById('app');
@@ -125,7 +136,7 @@ function intro(){
 function entete(Q){
   return `<div class="progression"><div style="width:${i/QUESTIONS.length*100}%"></div></div>
     <div class="meta"><span class="niveau">${Q.niv}</span><span>${i+1} / ${QUESTIONS.length}</span></div>
-    <h2>${Q.q}</h2>`;
+    <h2>${Q.q}</h2>${Q.consigne ? `<p class="consigne">${Q.consigne}</p>` : ''}`;
 }
 const pied = () => `<div class="explication" id="exp"></div>
   <div class="actions"><button class="suivant" id="suiv" onclick="suivante()">${i < QUESTIONS.length-1 ? 'Suivant →' : 'Voir mon score'}</button></div>`;
@@ -141,7 +152,7 @@ function suivante(){
         <img src="${IMG[o.k]}" alt="Image ${'AB'[n]}">
         <span class="lettre">${'AB'[n]}</span>
         <button class="loupe" title="Agrandir">🔍</button>
-        <span class="tampon" style="background:${o.k===Q.v?'var(--vert)':'var(--rouge)'}">${o.k===Q.v?'VRAI':'FAUX'}</span>
+        <span class="tampon" style="background:${o.k===Q.v?(Q.tvc||'var(--vert)'):'var(--rouge)'}">${o.k===Q.v?(Q.tv||'VRAI'):(Q.tf||'FAUX')}</span>
       </div>`).join('')}</div>` + pied();
     app.querySelectorAll('.img').forEach(d => {
       d.querySelector('.loupe').onclick = ev => { ev.stopPropagation(); zoom(d.querySelector('img').src); };
@@ -192,6 +203,13 @@ function fin(){
   app.innerHTML = `<div class="fin">
     <div class="progression"><div style="width:100%"></div></div>
     <h2>Votre score</h2><div class="score">${score} / ${t}</div><p>${msg}</p>
+    <div class="explication" style="display:block;text-align:left;max-width:640px;margin:16px auto">
+      <b>Rappel du niveau 3 : le vrai et le faux</b>
+      <span class="lv" style="color:#222">Bulletins de salaire : VRAI = 3 829,92 € · FAUX = 2 000,00 € (généré)</span>
+      <span class="lv" style="color:#222">Tickets de caisse : VRAI = 102,20 € · FAUX = 11,96 €</span>
+      <span class="lv" style="color:#222">Mails : FABRIQUÉ PAR IA = « Leroy Merlin » · ARNAQUE RÉELLE = « Colis bloqué »</span>
+      <span class="lv" style="color:#222">Affiches : OFFICIELLE = fond jaune (canicule) · PARODIE = « Comment boire de l'eau ? »</span>
+    </div>
     <ul>
       <li><b>On ne peut plus se fier à ses yeux</b> : prenez toute image partagée avec recul.</li>
       <li><b>Interrogez le contexte</b> : qui publie, quand, pourquoi ? Faites une recherche d'image inversée.</li>
