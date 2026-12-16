@@ -45,10 +45,10 @@ textarea{flex:1;min-width:0;resize:vertical}
 </style></head><body>
 <header><h1>MÈME <span>FACTORY</span></h1><button id="help">? Tuto</button></header>
 <main>
-<div><canvas id="c" aria-label="Aperçu du mème"></canvas><p class="hint">Glisser un texte sur l'image pour le déplacer.</p></div>
+<div><canvas id="c" aria-label="Aperçu du mème"></canvas><p class="hint">Glisser pour déplacer un texte ou recadrer une photo. Deux doigts (ou molette) pour zoomer.</p></div>
 <div>
 <section><h2><b>1</b>Choisir un exemple</h2><div id="gal"></div><div class="row"><button id="other">🎲 Autre légende</button></div></section>
-<section><h2><b>2</b>Ajouter une photo</h2><div id="imgs"></div></section>
+<section><h2><b>2</b>Ajouter une photo</h2><div id="imgs"></div><div id="edit" class="row" hidden><label>Zoom / taille <input type="range" id="zoom"></label><button id="del">Retirer l'image</button></div></section>
 <section><h2><b>3</b>Écrire</h2><div id="texts"></div>
 <div class="row"><button id="add">+ Texte</button><label>Taille <input type="range" id="size" min="50" max="160" value="100"></label></div></section>
 <section><h2><b>4</b>Finir</h2><div class="row" id="formats"></div>
@@ -72,21 +72,26 @@ const P=[
  {n:'Quoi ? Feur',slots:1,bg:['#2b6f8f'],pos:two,ex:[["ON FAIT QUOI MERCREDI ?","FEUR."],["ON IMPRIME QUOI ?","FEUR."]]},
  {n:'Alerte',slots:1,bg:['#b3261e'],pos:two,ex:[["⚠ ALERTE ⚠","PLUS DE CAFÉ AU BRICOL' CAFÉ"],["⚠ URGENT ⚠","PLUS DE FILAMENT ROSE"]]},
  {n:'Boss final',slots:1,bg:['#17121f'],pos:two,ex:[["BOSS FINAL :","LE BUG DU VENDREDI 16H"],["NIVEAU 100 :","BRANCHER L'IMPRIMANTE"]]},
+ {n:'Collage 4',grid:1,slots:4,bg:['#ef8133','#3d2a78','#4f8f2f','#e81e6e'],pos:two,ex:[["L'ÉQUIPE DU FABLAB","EN PLEINE ACTION"],["4 ESSAIS PLUS TARD","ÇA MARCHE !"]]},
+ {n:'3 photos',cols:1,slots:3,bg:['#3d2a78','#e81e6e','#ef8133'],pos:two,ex:[["AVANT, PENDANT, APRÈS","LE BRICOL' CAFÉ"],["LUNDI, MERCREDI, VENDREDI","MÊME MOTIVATION"]]},
  {n:'Succès débloqué',slots:1,bg:['#2f7d4f'],pos:two,ex:[["🏆 SUCCÈS DÉBLOQUÉ","PREMIÈRE IMPRESSION 3D"],["🏆 SUCCÈS DÉBLOQUÉ","VENU SANS RIEN CASSER"]]}
 ];
-let p,fmt='Carré',T=[],I=[],n=0,drag=null;
+let p,fmt='Carré',T=[],I=[],O=[],n=0,drag=null,sel=null;const ptr=new Map();let pinch=null;
 const font=s=>s+'px Anton,Impact,sans-serif';
-function cover(im,a,b,w,h){const s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,a,b,w,h)}
+// cadrage : z = zoom, x/y = position (0 à 1) dans l'image
+function cover(o,a,b,w,h){const im=o.c,k=Math.max(w/im.width,h/im.height)*o.z,sw=w/k,sh=h/k;x.drawImage(im,(im.width-sw)*o.x,(im.height-sh)*o.y,sw,sh,a,b,w,h);o.k=k;o.sw=sw;o.sh=sh}
+function zone(q,i,W,H){const c=q.grid?2:q.cols?q.slots:1,l=q.grid?2:q.rows?q.slots:1,w=W/c,h=H/l;return[(i%c)*w,Math.floor(i/c)*h,w,h]}
 function lines(s,max){const out=[];for(const par of s.split('\n')){let l='';for(const w of par.split(' ')){const t=l?l+' '+w:w;if(l&&x.measureText(t).width>max){out.push(l);l=w}else l=t}out.push(l)}return out}
 function paint(q,texts,imgs,W,H,k,pos){
- for(let i=0;i<q.slots;i++){const w=q.cols?W/q.slots:W,h=q.rows?H/q.slots:H,a=q.cols?i*w:0,b=q.rows?i*h:0;
+ for(let i=0;i<q.slots;i++){const[a,b,w,h]=zone(q,i,W,H);
   x.fillStyle=q.bg[i%q.bg.length];x.fillRect(a,b,w,h);
   if(imgs[i])cover(imgs[i],a,b,w,h);
   else{x.fillStyle='#ffffff1c';for(let j=0;j<12;j++){const r=Math.min(w,h)*.45,g=j*Math.PI/6;x.beginPath();x.moveTo(a+w/2,b+h/2);x.arc(a+w/2,b+h/2,r,g,g+.2);x.fill()}
    if(q.mark){x.fillStyle='#fff';x.font=font(h*.55);x.textAlign='center';x.textBaseline='middle';x.fillText(q.mark[i],a+w*.17,b+h/2)}}
   if(q.slots>1){x.strokeStyle='#fff';x.lineWidth=8;x.strokeRect(a,b,w,h)}}
+ if(q===p&&texts===T)for(const o of O){const w=o.w*W,h=w*o.c.height/o.c.width;o.box=[o.x*W-w/2,o.y*H-h/2,w,h];x.drawImage(o.c,...o.box)}
  for(const t of texts){
-  let s=(q.rows||q.cols?68:92)*k;const max=t.w*W;x.font=font(s);
+  let s=(q.slots>1?68:92)*k;const max=t.w*W;x.font=font(s);
   const big=Math.max(...t.s.split(/\s+/).map(m=>x.measureText(m).width));
   if(big>max){s*=max/big;x.font=font(s)}
   const L=lines(t.s,max),lh=s*1.18,y=t.y*H-(L.length-1)*lh/2;
@@ -98,27 +103,47 @@ function paint(q,texts,imgs,W,H,k,pos){
   const a=pos[1]==='l'?m:W-m-w-2*d,b=pos[0]==='t'?m:H-m-h-2*d;
   x.fillStyle='#fff';x.fillRect(a,b,w+2*d,h+2*d);x.drawImage(logo,a+d,b+d,w,h)}
 }
-function draw(){[cv.width,cv.height]=F[fmt];paint(p,T,I,cv.width,cv.height,$('size').value/100,$('pos').value)}
+function draw(clean){[cv.width,cv.height]=F[fmt];const W=cv.width,H=cv.height;paint(p,T,I,W,H,$('size').value/100,$('pos').value);
+ if(sel&&clean!==true){const b=sel.o?sel.o.box:zone(p,sel.i,W,H);x.setLineDash([22,14]);x.lineWidth=8;x.strokeStyle='#ffd766';x.strokeRect(b[0]+4,b[1]+4,b[2]-8,b[3]-8);x.setLineDash([])}}
+const cur=()=>sel&&(sel.o||I[sel.i]);
+function select(v){sel=v;const o=cur(),z=$('zoom');$('edit').hidden=!o;if(o){z.min=sel.o?10:100;z.max=sel.o?100:400;z.value=(sel.o?o.w:o.z)*100}draw()}
+function zoom(v){const o=cur();if(!o)return;const z=$('zoom');v=Math.min(+z.max,Math.max(+z.min,v));z.value=v;o[sel.o?'w':'z']=v/100;draw()}
 const make=(q,e)=>q.ex[e].map((s,i)=>({s,x:q.pos[i][0],y:q.pos[i][1],w:q.pos[i][2]}));
 function gallery(){const main=x;$('gal').replaceChildren(...P.map(q=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=270;x=c.getContext('2d');x.scale(.25,.25);paint(q,make(q,0),[],1080,1080,1,'no');b.append(c,q.n);b.setAttribute('aria-pressed',q===p);b.onclick=()=>{load(q);[...$('gal').children].forEach(o=>o.setAttribute('aria-pressed',o===b))};return b}));x=main}
 function fields(){$('texts').replaceChildren(...T.map((t,i)=>{const r=document.createElement('div');r.className='txt';const e=document.createElement('textarea');e.rows=1;e.value=t.s;e.setAttribute('aria-label','Texte '+(i+1));e.oninput=()=>{t.s=e.value;draw()};const d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','Supprimer le texte '+(i+1));d.onclick=()=>{T.splice(i,1);fields();draw()};r.append(e,d);return r}))}
 function setImg(i,file){if(!file)return;const u=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);I[i]=c;$('msg').textContent='';draw()};
+ im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);$('msg').textContent='';if(i<0){const o={c,x:.5,y:.45,w:.4};O.push(o);select({o})}else{I[i]={c,z:1,x:.5,y:.5};select({i})}};
  im.onerror=()=>$('msg').textContent='Image illisible (JPG ou PNG conseillé).';im.src=u}
-function picker(label,i,cam){const l=document.createElement('label');l.className='btn';l.textContent=label;const f=document.createElement('input');f.type='file';f.accept='image/*';if(cam)f.capture=cam;f.onchange=()=>{setImg(i,f.files[0]);f.value=''};l.append(f);return l}
+function picker(label,i,cam){const l=document.createElement('label');l.className='btn';l.textContent=label;const f=document.createElement('input');f.type='file';f.accept='image/*';if(cam)f.capture=cam;if(!cam)f.multiple=true;f.onchange=()=>{[...f.files].forEach((v,j)=>{if(i<0)setImg(-1,v);else if(i+j<p.slots)setImg(i+j,v)});f.value=''};l.append(f);return l}
 function slots(){$('imgs').replaceChildren(...Array.from({length:p.slots},(_,i)=>{const r=document.createElement('div');r.className='row';if(p.slots>1)r.append('Zone '+(i+1));r.append(picker('📷 Photo',i,'environment'),picker('🤳 Selfie',i,'user'),picker('🖼️ Importer',i));return r}));
- const b=document.createElement('button');b.textContent='Retirer les photos';b.onclick=()=>{I=[];draw()};const r=document.createElement('div');r.className='row';r.append(b);$('imgs').append(r)}
-function load(q){if(!p||p.slots!==q.slots)I=[];p=q;n=0;T=make(q,0);fields();slots();draw()}
+ const r=document.createElement('div');r.className='row';r.append('Par-dessus',picker('➕ Image',-1),picker('➕ Photo',-1,'environment'));
+ const b=document.createElement('button');b.textContent='Tout retirer';b.onclick=()=>{I=[];O=[];select(null)};r.append(b);$('imgs').append(r)}
+function load(q){I=I.slice(0,q.slots);sel=null;$('edit').hidden=true;p=q;n=0;T=make(q,0);fields();slots();draw()}
 load(P[0]);gallery();
 $('other').onclick=()=>{n=(n+1)%p.ex.length;T=make(p,n);fields();draw()};
 Object.keys(F).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',k===fmt);b.onclick=()=>{fmt=k;[...$('formats').children].forEach(o=>o.setAttribute('aria-pressed',o===b));draw()};$('formats').append(b)});
 $('add').onclick=()=>{T.push({s:'NOUVEAU TEXTE',x:.5,y:.5,w:.8});fields();draw()};
 ['size','pos','lsize'].forEach(i=>$(i).oninput=draw);
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
-cv.onpointerdown=e=>{const[a,b]=pt(e),t=[...T].reverse().find(t=>t.box&&a>=t.box[0]&&a<=t.box[0]+t.box[2]&&b>=t.box[1]&&b<=t.box[1]+t.box[3]);if(t){drag={t,dx:a/cv.width-t.x,dy:b/cv.height-t.y};cv.setPointerCapture(e.pointerId)}};
-cv.onpointermove=e=>{if(!drag)return;const[a,b]=pt(e);drag.t.x=a/cv.width-drag.dx;drag.t.y=b/cv.height-drag.dy;draw()};
-cv.onpointerup=cv.onpointercancel=()=>drag=null;
-const S=[['😂','Bienvenue !','Un mème en 4 étapes, sans rien installer.'],['🧩','1. Un exemple','Choisir un modèle dans la galerie. « Autre légende » propose une nouvelle idée.'],['📷','2. Une photo','Prendre une photo ou un selfie avec le téléphone, ou importer une image. Demander l\'accord des personnes photographiées.'],['✍️','3. Le texte','Modifier les phrases, puis les glisser sur l\'image.'],['🚀','4. C\'est prêt','Choisir le format, placer le logo et télécharger.']];
+// un doigt : déplacer ; deux doigts : zoomer
+const hit=(b,u,v)=>b&&u>=b[0]&&u<=b[0]+b[2]&&v>=b[1]&&v<=b[1]+b[3];
+const gap=()=>{const[a,b]=[...ptr.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+cv.onpointerdown=e=>{const[u,v]=pt(e);ptr.set(e.pointerId,[u,v]);cv.setPointerCapture(e.pointerId);
+ if(ptr.size===2){drag=null;if(cur())pinch={d:gap(),z:+$('zoom').value};return}
+ const t=[...T].reverse().find(t=>hit(t.box,u,v));if(t){select(null);drag={t,u,v};return}
+ const o=[...O].reverse().find(o=>hit(o.box,u,v));if(o){select({o});drag={t:o,u,v};return}
+ for(let i=0;i<p.slots;i++)if(I[i]&&hit(zone(p,i,cv.width,cv.height),u,v)){select({i});drag={img:I[i],u,v};return}
+ select(null)};
+cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const[u,v]=pt(e);ptr.set(e.pointerId,[u,v]);
+ if(pinch&&ptr.size===2)return zoom(pinch.z*gap()/pinch.d);
+ if(!drag)return;const du=u-drag.u,dv=v-drag.v;drag.u=u;drag.v=v;
+ if(drag.t){drag.t.x+=du/cv.width;drag.t.y+=dv/cv.height}else{const o=drag.img,c=n=>Math.min(1,Math.max(0,n)),mx=o.c.width-o.sw,my=o.c.height-o.sh;if(mx>1)o.x=c(o.x-du/o.k/mx);if(my>1)o.y=c(o.y-dv/o.k/my)}
+ draw()};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);drag=null;pinch=null};
+cv.onwheel=e=>{if(cur()){e.preventDefault();zoom(+$('zoom').value*(e.deltaY<0?1.05:.95))}};
+$('zoom').oninput=e=>zoom(+e.target.value);
+$('del').onclick=()=>{if(sel.o)O.splice(O.indexOf(sel.o),1);else delete I[sel.i];select(null)};
+const S=[['😂','Bienvenue !','Un mème en 4 étapes, sans rien installer.'],['🧩','1. Un exemple','Choisir un modèle dans la galerie. « Autre légende » propose une nouvelle idée.'],['📷','2. Une photo','Prendre une photo ou un selfie avec le téléphone, ou importer une ou plusieurs images. Glisser pour recadrer, zoomer avec deux doigts. Demander l\'accord des personnes photographiées.'],['✍️','3. Le texte','Modifier les phrases, puis les glisser sur l\'image.'],['🚀','4. C\'est prêt','Choisir le format, placer le logo et télécharger.']];
 let s=0;
 function tuto(i){s=i;$('tuto').hidden=i>=S.length;if(i>=S.length){try{localStorage.setItem('tuto','1')}catch(e){}return}[$('tem').textContent,$('tt').textContent,$('tp').textContent]=S[i];$('tn').textContent=(i+1)+' / '+S.length;$('next').textContent=i===S.length-1?"C'est parti":'Suivant';$('next').focus()}
 $('help').onclick=()=>tuto(0);$('next').onclick=()=>tuto(s+1);$('skip').onclick=()=>tuto(S.length);
@@ -128,7 +153,7 @@ if(!seen)tuto(0);
 const ready=()=>{draw();gallery()};logo.onload=ready;document.fonts.load('92px Anton').then(ready,ready);
 let dls=null;
 if(window.claude)window.claude.use('downloads').then(d=>dls=d);
-const show=()=>{$('outimg').src=cv.toDataURL('image/png');$('out').hidden=false};
+const show=()=>{draw(true);$('outimg').src=cv.toDataURL('image/png');$('out').hidden=false};
 $('close').onclick=()=>$('out').hidden=true;
-$('dl').onclick=()=>{if(window.claude&&!dls)return show();cv.toBlob(async b=>{try{if(dls)await dls.save({filename:'meme-cocotte.png',data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='meme-cocotte.png';a.click()}}catch(e){show()}},'image/png')};
+$('dl').onclick=()=>{draw(true);if(window.claude&&!dls)return show();cv.toBlob(async b=>{try{if(dls)await dls.save({filename:'meme-cocotte.png',data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='meme-cocotte.png';a.click()}}catch(e){show()}},'image/png')};
 </script></body></html>
